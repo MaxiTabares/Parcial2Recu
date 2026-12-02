@@ -360,9 +360,10 @@ function renderHome(){
     const done=qs.filter(q=>store.q[q.id]&&store.q[q.id].last==='ok').length;
     const tried=qs.filter(q=>store.q[q.id]).length; const nt=qs.filter(q=>q.topo).length;
     const pct=Math.round(100*done/qs.length);
-    return `<div class="topic" data-t="${k}"><div><div class="name">${esc(n)}</div><div class="meta">${qs.length} preguntas${nt?` · ${nt} con topología`:''} · ${tried?`${done} dominadas`:'sin practicar'}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div class="tbtns"><button class="tbtn go" data-go="${k}">Empezar</button>${VIDEOS[k]?`<button class="tbtn" data-vid="${k}">Repaso rápido</button>`:''}</div><span class="pill">${pct}%</span></div>`
+    return `<div class="topic" data-t="${k}"><div><div class="name">${esc(n)}</div><div class="meta">${qs.length} preguntas${nt?` · ${nt} con topología`:''} · ${tried?`${done} dominadas`:'sin practicar'}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div class="tbtns"><button class="tbtn go" data-go="${k}">Empezar</button>${tried?`<button class="tbtn" data-rst="${k}" title="Borrar el progreso de este tema">↺ Reiniciar</button>`:''}${VIDEOS[k]?`<button class="tbtn" data-vid="${k}">Repaso rápido</button>`:''}</div><span class="pill">${pct}%</span></div>`
   }).join('');
   $('topics').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go;startRound(shuffle(qsOf(k).map(q=>q.id)),tname(k))});
+  $('topics').querySelectorAll('[data-rst]').forEach(b=>b.onclick=()=>{const k=b.dataset.rst;confirmBox('¿Reiniciar este tema?',`Se borra lo que respondiste en "${tname(k)}" (${sm?'Simulacro':'Cuestionario viejo'}) y vuelve a 0%. El resto de los temas y tus notas no se tocan.`,()=>{qsOf(k).forEach(q=>delete store.q[q.id]);save();renderHome()})});
   $('topics').querySelectorAll('[data-vid]').forEach(b=>b.onclick=()=>openVideo(b.dataset.vid));
   show('home');
 }
