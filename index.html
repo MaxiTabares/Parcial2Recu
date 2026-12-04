@@ -287,6 +287,7 @@ ul.rub small{display:block;color:var(--muted);font-size:13px}
         <span class="kbd" id="hint">Teclas: 1–9 o A–H para elegir · Enter para responder</span>
         <div style="display:flex;gap:8px">
           <button class="btn ghost" id="endBtn">Terminar</button>
+          <button class="btn ghost" id="skipBtn" title="Pasa a la siguiente y esta vuelve al final">Saltear →</button>
           <button class="btn" id="mainBtn" disabled>Responder</button>
         </div>
       </div>
@@ -417,7 +418,7 @@ function renderLabs(all){
 let R=null;
 function startRound(ids,label,exam){ if(!ids.length)return; R={ids,label,i:0,sel:[],answered:false,res:{},fr:{},exam:!!exam,origIds:ids.slice()}; show('quiz'); renderQ() }
 function cur(){return BYID[R.ids[R.i]]}
-function renderQ(){
+function renderQ(){ $('skipBtn').style.display=R.ids.length-R.i>1?'':'none';
   const q=cur(); R.sel=[]; R.answered=false; const k=kind(q); const multi=q.c.length>1;
   $('where').textContent=`${R.label} · Pregunta ${R.i+1} de ${R.ids.length}`;
   $('prog').style.width=(100*R.i/R.ids.length)+'%'; updCounters();
@@ -474,7 +475,7 @@ function answer(){
   }
   finish(q,r,fr,title);
 }
-function finish(q,r,fr,title,keepFb){
+function finish(q,r,fr,title,keepFb){ $('skipBtn').style.display='none';
   R.res[q.id]=r; R.fr[q.id]=fr;
   const h=store.q[q.id]||{a:0,ok:0}; h.a++; if(r==='ok')h.ok++; h.last=r; store.q[q.id]=h; save();
   const got=fr*pts(q);
@@ -489,6 +490,7 @@ function finish(q,r,fr,title,keepFb){
 function updCounters(){const v=Object.values(R.res);$('cOk').textContent='✓ '+v.filter(x=>x==='ok').length;$('cInc').textContent='½ '+v.filter(x=>x==='inc').length;$('cBad').textContent='✕ '+v.filter(x=>x==='bad').length}
 function next(){if(R.i<R.ids.length-1){R.i++;renderQ();window.scrollTo({top:0,behavior:'smooth'})}else results()}
 $('mainBtn').onclick=()=>{if(!R.answered)answer();else next()};
+$('skipBtn').onclick=()=>{if(!R||R.answered||R.i>=R.ids.length-1)return;const id=R.ids.splice(R.i,1)[0];R.ids.push(id);R.sel=[];renderQ();window.scrollTo({top:0,behavior:'smooth'})};
 $('endBtn').onclick=()=>{if(!Object.keys(R.res).length){renderHome();return}confirmBox('¿Terminar acá?',R.exam?'Las preguntas sin responder cuentan como 0 puntos en la nota.':'Vas a ver el resultado de las preguntas que ya respondiste.',()=>results())};
 document.addEventListener('keydown',e=>{
   if($('quiz').classList.contains('hidden')||$('modal').classList.contains('on')||$('vmodal').classList.contains('on'))return;
