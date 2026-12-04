@@ -521,7 +521,7 @@ function results(){
   $('rOk').textContent=ok;$('rInc').textContent=inc;$('rBad').textContent=bad;
   $('resTitle').textContent=R.exam?`Nota: ${fnum(nota)} / 10`:(pct===100?'¡Todo perfecto!':pct>=80?'¡Muy bien!':pct>=60?'Vas encaminado':'A seguir practicando');
   const sk=R.exam?ids.length-ans.length:0;
-  $('resSub').textContent=`${R.label} · ${fnum(got)} de ${fnum(tot)} puntos (${pct}%) · nota estimada ${fnum(nota)}`+(R.exam?(nota>=8?' · llegás al 8 que necesitás':' · te faltan '+fnum(Math.max(0,tot*0.8-got))+' puntos para el 8')+(sk?` · ${sk} sin responder`:''):` · ${ans.length} preguntas respondidas`);
+  $('resSub').textContent=`${R.label} · ${fnum(got)} de ${fnum(tot)} puntos (${pct}%) · nota estimada ${fnum(nota)}`+(R.exam?(nota>=7?' · llegás al 7 que necesitás ✔':' · te faltan '+fnum(Math.max(0,tot*0.7-got))+' puntos para el 7')+(sk?` · ${sk} sin responder`:''):` · ${ans.length} preguntas respondidas`);
   if(R.exam&&!R.saved){store.ex.push(nota);R.saved=true;save()}
   const tp={topo:[0,0],cmd:[0,0],rest:[0,0]}; ids.forEach(id=>{const q=BYID[id];const k=q.txt?'cmd':q.topo?'topo':'rest';tp[k][1]+=pts(q);tp[k][0]+=(R.fr[id]||0)*pts(q)});
   const by={}; ids.forEach(id=>{const q=BYID[id];by[q.t]=by[q.t]||[0,0];by[q.t][1]+=pts(q);by[q.t][0]+=(R.fr[id]||0)*pts(q)});
