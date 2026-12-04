@@ -582,7 +582,7 @@ function chkField(f,raw){
     if(!g||!eq(g,A))return {ok:false,show:full,msg:'Al descomprimir contá los grupos que hay y el :: vale los que faltan hasta 8. Cada grupo se completa con ceros a la izquierda hasta 4 dígitos.'};
     if(t.includes('::')||t.split(':').some(x=>x.length!==4))return {ok:false,show:full,msg:'Es la misma dirección, pero "descomprimida" significa los 8 grupos con 4 dígitos cada uno, sin ::.'};
     return {ok:true,show:full}}
-  if(n==='v6p'||n==='v6i'){const w=n==='v6p'?'p':'i';const g=v6half(v,w),A=v6half(f.a,w);return {ok:eq(g,A),show:f.s||f.a}}
+  if(n==='v6p'||n==='v6i'){const w=n==='v6p'?'p':'i';const g=v6half(v,w),A=v6half(f.a,w);const sh=f.s||(w==='p'?f.a+'::/64':f.a);const t=PN(v).replace(/\s/g,'');let msg='';if(!g&&/[0-9a-f]:(\/\d+)?$/.test(t)&&!/::(\/\d+)?$/.test(t))msg='Casi: cuando el prefijo termina en ceros se escribe con :: (dos puntos dobles), por ejemplo '+f.a+'::/64. Con un solo : al final no es una dirección válida.';return {ok:eq(g,A),show:sh,msg}}
   if(n==='mac'){const h=x=>PN(x).replace(/[^0-9a-f]/g,'');return {ok:h(v)===h(f.a),show:f.a}}
   if(n==='num'){const x=parseFloat(PN(v).replace(',','.').replace(/[^0-9.\-]/g,''));return {ok:[].concat(f.a).some(a=>+a===x),show:f.s||[].concat(f.a)[0]}}
   const t=n==='cmd'?pcmd(v):n==='ip'?PN(v).replace(/\s/g,''):PN(v);
